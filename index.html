@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Josh Me Maybe?</title>
+
+<style>
+body{
+    margin:0;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-family:Arial,sans-serif;
+    background:linear-gradient(135deg,#1b001d,#4a0e3d);
+    color:white;
+    padding:20px;
+}
+
+.card{
+    width:100%;
+    max-width:700px;
+    background:rgba(255,255,255,.08);
+    border-radius:30px;
+    padding:40px;
+    text-align:center;
+    backdrop-filter:blur(10px);
+}
+
+h1{
+    font-size:4rem;
+    margin:0;
+}
+
+button{
+    border:none;
+    border-radius:999px;
+    padding:15px 25px;
+    font-size:1rem;
+    cursor:pointer;
+    margin:5px;
+}
+
+.yes{
+    background:#ff2f92;
+    color:white;
+}
+
+.no{
+    background:#444;
+    color:white;
+}
+
+.hidden{
+    display:none;
+}
+
+.selected{
+    background:#3ad98a !important;
+    color:black !important;
+}
+
+.option{
+    background:#333;
+    color:white;
+}
+
+#summary{
+    margin-top:20px;
+    padding:20px;
+    border-radius:20px;
+    background:rgba(255,255,255,.1);
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+<div id="page1">
+
+<h1>Josh Me Maybe?</h1>
+
+<p>
+A highly scientific question.
+</p>
+
+<h2>
+Will you go on a date with Josh?
+</h2>
+
+<button id="yesBtn" class="yes">
+Yes
+</button>
+
+<button id="noBtn" class="no">
+No
+</button>
+
+<p id="message">
+Choose carefully...
+</p>
+
+</div>
+
+<div id="page2" class="hidden">
+
+<h2>Pick a date</h2>
+
+<input type="date" id="date">
+
+<h3>Choose a time</h3>
+
+<div>
+<button class="time option">18:00</button>
+<button class="time option">18:30</button>
+<button class="time option">19:00</button>
+<button class="time option">19:30</button>
+<button class="time option">20:00</button>
+</div>
+
+<br>
+
+<button id="nextBtn" class="yes hidden">
+Next
+</button>
+
+</div>
+
+<div id="page3" class="hidden">
+
+<h2>Choose an activity</h2>
+
+<div>
+<button class="activity option">Wine & Small Plates</button>
+<button class="activity option">Cocktails</button>
+<button class="activity option">Coffee & Walk</button>
+<button class="activity option">Dinner Date</button>
+<button class="activity option">Surprise Me</button>
+</div>
+
+<br>
+
+<button id="confirmBtn" class="yes hidden">
+Confirm Date
+</button>
+
+</div>
+
+<div id="page4" class="hidden">
+
+<h2>It's a date ❤️</h2>
+
+<div id="summary"></div>
+
+</div>
+
+</div>
+
+<script>
+
+let yesScale = 1;
+let selectedTime = "";
+let selectedActivity = "";
+
+const noMessages = [
+"Interesting choice...",
+"Still no?",
+"The yes button is getting stronger.",
+"You know where this ends.",
+"Resistance is futile.",
+"Just press yes."
+];
+
+const yesBtn = document.getElementById("yesBtn");
+const noBtn = document.getElementById("noBtn");
+const message = document.getElementById("message");
+
+noBtn.addEventListener("click", () => {
+
+    yesScale += 0.3;
+
+    yesBtn.style.transform =
+        `scale(${yesScale})`;
+
+    const index =
+        Math.min(
+            noMessages.length - 1,
+            Math.floor((yesScale - 1) / 0.3)
+        );
+
+    message.textContent =
+        noMessages[index];
+
+});
+
+yesBtn.addEventListener("click", () => {
+
+    document
+        .getElementById("page1")
+        .classList.add("hidden");
+
+    document
+        .getElementById("page2")
+        .classList.remove("hidden");
+
+});
+
+document.querySelectorAll(".time")
+.forEach(btn => {
+
+    btn.addEventListener("click", () => {
+
+        document
+        .querySelectorAll(".time")
+        .forEach(x =>
+            x.classList.remove("selected")
+        );
+
+        btn.classList.add("selected");
+
+        selectedTime =
+            btn.textContent;
+
+        checkPage2();
+
+    });
+
+});
+
+document
+.getElementById("date")
+.addEventListener("change",
+checkPage2);
+
+function checkPage2(){
+
+    if(
+        document.getElementById("date").value &&
+        selectedTime
+    ){
+        document
+        .getElementById("nextBtn")
+        .classList.remove("hidden");
+    }
+
+}
+
+document
+.getElementById("nextBtn")
+.addEventListener("click", () => {
+
+    document
+    .getElementById("page2")
+    .classList.add("hidden");
+
+    document
+    .getElementById("page3")
+    .classList.remove("hidden");
+
+});
+
+document.querySelectorAll(".activity")
+.forEach(btn => {
+
+    btn.addEventListener("click", () => {
+
+        document
+        .querySelectorAll(".activity")
+        .forEach(x =>
+            x.classList.remove("selected")
+        );
+
+        btn.classList.add("selected");
+
+        selectedActivity =
+            btn.textContent;
+
+        document
+        .getElementById("confirmBtn")
+        .classList.remove("hidden");
+
+    });
+
+});
+
+document
+.getElementById("confirmBtn")
+.addEventListener("click", () => {
+
+    document
+    .getElementById("page3")
+    .classList.add("hidden");
+
+    document
+    .getElementById("page4")
+    .classList.remove("hidden");
+
+    document
+    .getElementById("summary")
+    .innerHTML = `
+        <p><strong>Date:</strong> ${document.getElementById("date").value}</p>
+        <p><strong>Time:</strong> ${selectedTime}</p>
+        <p><strong>Activity:</strong> ${selectedActivity}</p>
+        <p><strong>Status:</strong> Josh is very pleased with this outcome.</p>
+    `;
+
+});
+
+</script>
+
+</body>
+</html>
